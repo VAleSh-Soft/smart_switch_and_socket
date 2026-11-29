@@ -31,6 +31,7 @@
 
 // ==== плавное включение/выключение ленты (ШИМ 0..1023) ====
 #define LEDS_PWM_MAX 1023   // максимум ШИМ (10 бит)
+#define LEDS_PWM_MIN 2      // минимумальное значение ШИМ, ниже которого лента будет выключаться, чтобы избежать мигания в начале таблицы
 #define LEDS_FADE_MS 5      // период шага плавности, мс
 #define LEDS_FADE_TIME 5000 // длительность плавного перехода, мс
 #define LEDS_GAMMA 2.2      // показатель гамма-кривой (восприятие глаза)
@@ -126,7 +127,7 @@ const int8_t ledPin = 2;
 // ===================================================
 
 // таблица гамма-коррекции (2.2) — перевод линейной яркости 0..1023 в ШИМ
-  static const uint16_t gamma_lut[1024] = {
+static const uint16_t gamma_lut[1024] = {
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -225,26 +226,20 @@ void leds_fade_tick()
       leds_level = leds_level_target;
   }
 
-  // пишем в ШИМ через гамма-таблицу
-  uint16_t pwm_val = gamma_lut[leds_level];
+  // если дошли до цели — останавливаем задачу
+  if (leds_level >= LEDS_PWM_MAX || leds_level <= 0)
+  {
+    leds_level = (leds_level >= LEDS_PWM_MAX) ? LEDS_PWM_MAX : 0;
+    tasks.stopTask(led_guard);
+  }
+
+  // пишем в ШИМ через гамма-таблицу с учетом минимального порога ШИМ
+  uint16_t pwm_val = (gamma_lut[leds_level] > LEDS_PWM_MIN) ? gamma_lut[leds_level] : 0;
 #if defined(ARDUINO_ARCH_ESP32) && ESP_ARDUINO_VERSION_MAJOR < 3
   ledcWrite(0, pwm_val);
 #else
   analogWrite(LEDS_PWM_PIN, pwm_val);
 #endif
-
-  // если дошли до цели — останавливаем задачу
-  if (leds_level >= LEDS_PWM_MAX || leds_level <= 0)
-  {
-    leds_level = (leds_level >= LEDS_PWM_MAX) ? LEDS_PWM_MAX : 0;
-    pwm_val = gamma_lut[leds_level];
-#if defined(ARDUINO_ARCH_ESP32) && ESP_ARDUINO_VERSION_MAJOR < 3
-    ledcWrite(0, pwm_val);
-#else
-    analogWrite(LEDS_PWM_PIN, pwm_val);
-#endif
-    tasks.stopTask(led_guard);
-  }
 }
 
 // переключение ленты (первое виртуальное реле): плавное вкл/выкл
@@ -254,7 +249,9 @@ void leds_start_stop_01()
 
   leds_fade_step = LEDS_PWM_MAX * LEDS_FADE_MS / LEDS_FADE_TIME;
   if (leds_fade_step < 1)
+  {
     leds_fade_step = 1;
+  }
 
   if (!tasks.getTaskState(led_guard))
   {
