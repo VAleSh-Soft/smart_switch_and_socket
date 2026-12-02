@@ -31,7 +31,8 @@
 
 // ==== плавное включение/выключение ленты (ШИМ 0..1023) ====
 #define LEDS_PWM_MAX 1023   // максимум ШИМ (10 бит)
-#define LEDS_PWM_MIN 2      // минимумальное значение ШИМ, ниже которого лента будет выключаться, чтобы избежать мигания в начале таблицы
+#define LEDS_PWM_MIN 2      // минимальное значение ШИМ, ниже которого лента будет 
+                            // выключаться, чтобы избежать мигания в начале таблицы
 #define LEDS_FADE_MS 5      // период шага плавности, мс
 #define LEDS_FADE_TIME 5000 // длительность плавного перехода, мс
 #define LEDS_GAMMA 2.2      // показатель гамма-кривой (восприятие глаза)
@@ -235,6 +236,7 @@ void leds_fade_tick()
 
   // пишем в ШИМ через гамма-таблицу с учетом минимального порога ШИМ
   uint16_t pwm_val = (gamma_lut[leds_level] > LEDS_PWM_MIN) ? gamma_lut[leds_level] : 0;
+  
 #if defined(ARDUINO_ARCH_ESP32) && ESP_ARDUINO_VERSION_MAJOR < 3
   ledcWrite(0, pwm_val);
 #else

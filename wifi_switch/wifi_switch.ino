@@ -34,6 +34,8 @@ void setup()
     ESP.restart();
   }
   // ==== запускаем UDP ==============================
+  
+  // Заставляем lwIP считать UDP checksum для всех исходящих пакетов
   if (!switch_control.startUdpInteraction(&udp))
   {
     Serial.println(F("failed, restart"));

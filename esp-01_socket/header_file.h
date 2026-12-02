@@ -2,13 +2,13 @@
 
 #include <ESP8266HTTPUpdateServer.h>
 #include <ESP8266WebServer.h>
+#include <LittleFS.h>
 #include <shSRControl.h>
 #include <shWiFiConfig.h>
 
 // ==== файловая система =============================
 
-// для esp-01 использовать что-то кроме SPIFFS накладно - у нее слишком мало памяти
-#define FILESYSTEM SPIFFS
+#define FILESYSTEM LittleFS
 
 // ==== кнопка =======================================
 // т.к. в esp-01 мало пинов, для кнопки используется пин Rx, поэтому в setup() нужно не забыть заново установить ему режим INPUT_PULLUP
