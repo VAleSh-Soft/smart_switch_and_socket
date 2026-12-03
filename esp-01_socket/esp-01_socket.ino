@@ -17,7 +17,8 @@ void setup()
   pinMode(btn_pin, INPUT_PULLUP);
 
   wifi_config.setUseLed(true, LED_BUILTIN);
-  wifi_config.setApSsid(apSsid); // пароль оставляем по умолчанию - 12345678
+  wifi_config.setApSsid(apSsid);        // пароль оставляем по умолчанию - 12345678
+  wifi_config.setNoWiFiSleepMode(true); // отключаем режим сна WiFi-модуля для лучшей реакции
   // ==== инициализируем файловую систему ============
   if (FILESYSTEM.begin())
   {

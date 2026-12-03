@@ -13,7 +13,8 @@ void setup()
   relay_control.setUdpPort(local_port);
 
   wifi_config.setUseLed(true, ledPin);
-  wifi_config.setApSsid(apSsid); // пароль оставляем по умолчанию - 12345678
+  wifi_config.setApSsid(apSsid);        // пароль оставляем по умолчанию - 12345678
+  wifi_config.setNoWiFiSleepMode(true); // отключаем режим сна WiFi-модуля для лучшей реакции
   // ==== инициализируем файловую систему ============
   if (esp_fs.init())
   {

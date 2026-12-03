@@ -18,7 +18,8 @@ void setup()
   switch_control.setUdpPort(local_port);
 
   wifi_config.setUseLed(true, ledPin);
-  wifi_config.setApSsid(apSsid); // пароль оставляем стандартный - 12345678
+  wifi_config.setApSsid(apSsid);        // пароль оставляем стандартный - 12345678
+  wifi_config.setNoWiFiSleepMode(true); // отключаем режим сна WiFi-модуля для лучшей реакции
   // ==== инициализируем файловую систему ============
   if (esp_fs.init())
   {
@@ -34,7 +35,7 @@ void setup()
     ESP.restart();
   }
   // ==== запускаем UDP ==============================
-  
+
   // Заставляем lwIP считать UDP checksum для всех исходящих пакетов
   if (!switch_control.startUdpInteraction(&udp))
   {
