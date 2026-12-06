@@ -13,7 +13,6 @@
 #include <shSRControl.h>
 #include <shWiFiConfig.h>
 #include <shESPFSinit.h>
-#include <shTaskManager.h>
 
 // ==== кнопки, реле и выходы ========================
 #if defined(ARDUINO_ARCH_ESP8266)
@@ -37,10 +36,9 @@
 #define LEDS_FADE_TIME 5000 // длительность плавного перехода, мс
 #define LEDS_GAMMA 2.2      // показатель гамма-кривой (восприятие глаза)
 
-// текущее и целевое значения «воспринимаемой» яркости 0..1023
-int16_t leds_level = 0;
-int16_t leds_level_target = 0;
-int16_t leds_fade_step = 1; // шаг изменения за один тик
+int16_t leds_level = 0;        // текущий шаг изменения яркости
+int16_t leds_level_target = 0; // конечное значение
+int16_t leds_fade_step = 1;    // шаг изменения за один тик
 
 // ==== WiFiConfig ===================================
 shWiFiConfig wifi_config;
@@ -50,15 +48,12 @@ String apSsid = "WIFI_LED_LIGHT_01";
 // ==== SRControl ====================================
 WiFiUDP udp;
 // локальный порт для прослушивания udp-пакетов
-const uint16_t local_port = 54321;
+const uint16_t UDP_PORT = 54321;
 
 shRelayControl relay_control;
 String tasks_config_page = "/tasks_config";
 
-// ==== прочее =======================================
-
-shTaskManager tasks(1);
-shHandle led_guard;
+// ==== файловая система =============================
 shESPFSinit esp_fs;
 
 // ==== сервера ======================================
@@ -112,23 +107,22 @@ void server_init()
 }
 
 // ===================================================
-
 void leds_init();
 void leds_fade_tick();
 void leds_start_stop_01();
 void leds_start_stop_02();
-// ==== светодиод ====================================
 
+// ==== светодиод ====================================
 #if defined(ARDUINO_ARCH_ESP8266)
-const int8_t ledPin = D2;
+const int8_t LED_PIN = D2;
 #else
-const int8_t ledPin = 2;
+const int8_t LED_PIN = 2;
 #endif
 
 // ===================================================
 
 // таблица гамма-коррекции (2.2) — перевод линейной яркости 0..1023 в ШИМ
-static const uint16_t gamma_lut[1024] = {
+static const uint16_t GAMMA_LUT[1024] = {
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -208,7 +202,6 @@ void leds_init()
 
   leds_level = 0;
   leds_level_target = 0;
-  led_guard = tasks.addTask(LEDS_FADE_MS, leds_fade_tick, false);
 }
 
 void leds_fade_tick()
@@ -231,11 +224,11 @@ void leds_fade_tick()
   if (leds_level >= LEDS_PWM_MAX || leds_level <= 0)
   {
     leds_level = (leds_level >= LEDS_PWM_MAX) ? LEDS_PWM_MAX : 0;
-    tasks.stopTask(led_guard);
+    relay_control.stopGlobalTask();
   }
 
   // пишем в ШИМ через гамма-таблицу с учетом минимального порога ШИМ
-  uint16_t pwm_val = (gamma_lut[leds_level] > LEDS_PWM_MIN) ? gamma_lut[leds_level] : 0;
+  uint16_t pwm_val = (GAMMA_LUT[leds_level] > LEDS_PWM_MIN) ? GAMMA_LUT[leds_level] : 0;
   
 #if defined(ARDUINO_ARCH_ESP32) && ESP_ARDUINO_VERSION_MAJOR < 3
   ledcWrite(0, pwm_val);
@@ -244,7 +237,8 @@ void leds_fade_tick()
 #endif
 }
 
-// переключение ленты (первое виртуальное реле): плавное вкл/выкл
+// ==== переключение ленты (первое виртуальное реле) =
+// плавное вкл/выкл
 void leds_start_stop_01()
 {
   leds_level_target = (leds_level_target == 0) ? LEDS_PWM_MAX : 0;
@@ -255,13 +249,14 @@ void leds_start_stop_01()
     leds_fade_step = 1;
   }
 
-  if (!tasks.getTaskState(led_guard))
+  if (!relay_control.getGlobalTaskState())
   {
-    tasks.startTask(led_guard);
+    relay_control.startGlobalTask();
   }
 }
 
-// переключение ленты (второе виртуальное реле): обычное вкл/выкл
+// ==== переключение ленты (второе виртуальное реле) =
+// обычное вкл/выкл
 void leds_start_stop_02()
 {
   leds_level_target = (leds_level_target == 0) ? LEDS_PWM_MAX : 0;

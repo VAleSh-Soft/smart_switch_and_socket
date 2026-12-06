@@ -39,13 +39,12 @@ String apSsid = "WIFI_SWITCH_01";
 // ==== SRControl ====================================
 WiFiUDP udp;
 // локальный порт для прослушивания udp-пакетов
-const uint16_t local_port = 54321;
+const uint16_t UDP_PORT = 54321;
 
 shSwitchControl switch_control;
 String tasks_config_page = "/tasks_config";
 
-// ==== прочее =======================================
-
+// ==== файловая система =============================
 shESPFSinit esp_fs;
 
 // ==== сервера ======================================
@@ -99,9 +98,8 @@ void server_init()
 }
 
 // ==== светодиод ====================================
-
 #if defined(ARDUINO_ARCH_ESP8266)
-const int8_t ledPin = 2; // LED_BUILTIN;
+const int8_t LED_PIN = 2; // LED_BUILTIN;
 #else
-const int8_t ledPin = 2;
+const int8_t LED_PIN = 2;
 #endif

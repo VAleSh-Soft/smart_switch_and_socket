@@ -50,7 +50,6 @@ httpUpdater.setup(&HTTP, "/firmware");
 - [shSRControl](https://github.com/VAleSh-Soft/shSRControl) - работа с релейными модулями;
 - [shWiFiConfig](https://github.com/VAleSh-Soft/shWiFiConfig) - настройка параметров WiFi-соединения;
 - [shESPFSinit](https://github.com/VAleSh-Soft/shESPFSinit) - иницициализация файловой системы ESP;
-- [shTaskManager](https://github.com/VAleSh-Soft/shTaskManager) - диспетчер задач;
 - [ArduinoJson](https://github.com/bblanchon/ArduinoJson) (код писался с использованием версии 6.21.3) - работа с текстом в формате JSON;
 
 <hr>

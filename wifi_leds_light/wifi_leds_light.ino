@@ -7,19 +7,25 @@ void setup()
 
   pinMode(LEDS_PWM_PIN, OUTPUT);
 
-  // работаем с двумя виртуальными реле
+  // ==== работаем с двумя виртуальными реле =========
   relay_control.init(2);
   relay_control.addRelay("leds_light_01", leds_start_stop_01);
   relay_control.addRelay("leds_light_02", leds_start_stop_02, BTN1_PIN);
 
-  relay_control.setUdpPort(local_port);
+  // ==== добавляем глобальную задачу ================
+  // глобальная задача будет отвечать за плавный пуск/стоп ленты
+  relay_control.addGlobalTask(LEDS_FADE_MS, leds_fade_tick, false);
 
-  wifi_config.setUseLed(true, ledPin);
+  // ==== прочие настройки модуля ====================
+  relay_control.setUdpPort(UDP_PORT);
+  wifi_config.setUseLed(true, LED_PIN);
   wifi_config.setApSsid(apSsid);        // пароль оставляем по умолчанию - 12345678
   wifi_config.setNoWiFiSleepMode(true); // отключаем режим сна WiFi-модуля для лучшей реакции
+
   // ==== инициализируем файловую систему ============
   if (esp_fs.init())
   {
+    // ==== инициализируем веб-интерфейс и загружаем настройки
     wifi_config.begin(&HTTP, &ESP_FILESYSTEM, wifi_config_page);
     relay_control.attachWebInterface(&HTTP,
                                      &ESP_FILESYSTEM,
@@ -51,5 +57,4 @@ void loop()
 {
   wifi_config.tick();
   relay_control.tick();
-  tasks.tick();
 }

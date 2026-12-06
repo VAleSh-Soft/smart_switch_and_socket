@@ -8,13 +8,13 @@
 
 // ==== файловая система =============================
 
-// как оказалось, LittleFS дает меньший размер прошивки, имея неоспоримое 
-// преимущество перед SPIFFS
+// как оказалось, LittleFS дает меньший размер прошивки, имея при этом 
+// неоспоримое преимущество перед SPIFFS
 #define FILESYSTEM LittleFS
 
 // ==== кнопка =======================================
 // т.к. в esp-01 мало пинов, для кнопки используется пин Rx, поэтому в setup() нужно не забыть заново установить ему режим INPUT_PULLUP
-constexpr uint8_t btn_pin = 3;
+constexpr uint8_t BTN_PIN = 3;
 
 // ==== WiFiConfig ===================================
 shWiFiConfig wifi_config;
@@ -24,9 +24,9 @@ String apSsid = "WIFI_AP_LAMP";
 // ==== SRControl ====================================
 WiFiUDP udp;
 // локальный порт для прослушивания udp-пакетов
-const uint16_t local_port = 54321;
+const uint16_t UDP_PORT = 54321;
 // Пин подключения сигнального контакта реле - GPIO0
-const byte relay_pin = 0;
+const byte RELAY_PIN = 0;
 
 shRelayControl relay_control;
 String tasks_config_page = "/tasks_config";
